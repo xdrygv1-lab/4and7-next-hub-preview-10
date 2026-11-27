@@ -349,6 +349,21 @@ function calc(){
   R.ceoHolds=R.sh.some(s=>s.isCeo);
   R.age=c.birth?now-c.birth:null;
   R.years=c.founded?now-c.founded:null;   /* 11/25 업력은 오늘 기준 (제안 준비와 같게) */
+  /* 11/27 베타: 명의신탁 의심. 발기인이 여럿 필요하던 때(2001.7.23 이전 3명 이상, 1996.9.30 이전 7명 이상) 설립 +
+     대표 지분 50% 미만 + 가족 아닌 소액 주주 여럿 + 올해 주주·지분 변동 없음 (주식등변동상황명세서 기준) */
+  {const why=[];let sc=0,old=0;const fd=c.founded;
+   if(fd){if(fd<1996){old=2;why.push(`${fd}년 설립: 발기인 7명 이상이 필요하던 때`)}else if(fd===1996){old=2;why.push('1996년 설립: 9월 30일 전이면 발기인 7명, 뒤면 3명 이상이 필요하던 때')}
+     else if(fd<=2000){old=2;why.push(`${fd}년 설립: 발기인 3명 이상이 필요하던 때`)}else if(fd===2001){old=1;why.push('2001년 설립: 7월 23일 전이면 발기인 3명 이상이 필요하던 때')}}
+   sc+=old;let low=0;const ceo=R.sh.find(s=>s.isCeo);
+   if(R.sh.length&&c.ceoName){if(!ceo){low=2;why.push(`대표(${c.ceoName})가 주주명부에 없음`)}else if(ceo.pct<50){low=2;why.push(`대표 지분 ${pc(ceo.pct)} (50% 미만)`)}}
+   sc+=low;
+   const small=R.sh.filter(s=>!s.isCeo&&(s.code==='09'||s.code==='99')&&s.pct<15&&!/㈜|\(주\)|주식회사|유한회사|법인/.test(s.name));
+   if(small.length>=2){sc+=2;why.push(`가족 아닌${small.some(s=>s.code==='99')?'(또는 관계 모름)':''} 소액 주주 ${small.length}명 (${small.slice(0,4).map(s=>pc(s.pct)).join(' · ')})`)}
+   else if(small.length===1){sc+=1;why.push(`가족 아닌 소액 주주 1명 (${pc(small[0].pct)})`)}
+   if(R.sh.length>=2&&R.sh.every(s=>s.n0!=null&&s.n0===s.n)){sc+=1;why.push('올해 주주·지분 변동 없음 (설립 때부터 그대로인지 확인)')}
+   if(c.nominee){sc+=3;why.unshift('차명주주 의심 체크')}
+   const sus=c.nominee||(old>0&&(low>0||small.length>=1)&&sc>=4)||(small.length>=2&&low>0);
+   R.nom=sus?{lv:(c.nominee||sc>=6)?'r':'o',sc,why,fd:fd||null}:null}
   const eqBook=last('eq'), ni=h.ni;
   /* 배당 추정: 이익준비금 증가분 × 10 */
   R.div=[null,...[1,2].map(i=>h.lr[i]!=null&&h.lr[i-1]!=null?Math.max(0,(h.lr[i]-h.lr[i-1])*10):null)];
@@ -463,6 +478,8 @@ function signals(R){const S=[],c=R.c,a=R.a,add=(id,name,lv,line,ap)=>S.push({id,
    else if(R.sh.length&&R.shUnknown>0)add('sh','주주 구성','o',`주주 ${pc(R.shUnknown/R.shDen*100)}(${R.shUnknown.toLocaleString('ko-KR')}주)를 아직 모름: 다음 미팅에서 주주명부 받기`,'"지분은 대표님과 가족분들 말고 다른 분도 갖고 계세요?"');
    else if(sh!=null)add('sh','주주 구성','g','주주 구성에 큰 문제 없음');
    else add('sh','주주 구성','x','지분율을 넣으면 판단합니다.')}
+  // 8-2 명의신탁 의심 (11/27 베타)
+  if(R.nom)add('nom','명의신탁 의심',R.nom.lv,R.nom.why.join(' · ')+': 실제 주인을 확인해 «명의신탁주식 환원» 검토','"처음 회사 세우실 때 주주로 이름을 올려 주신 분들은 지금도 연락이 닿으세요? 그분들 지분은 실제로 누구 것인가요?"');
   // 9 상속세
   if(R.inhNow&&R.corpTop&&!R.ceoHolds)add('inh','상속세 재원','x','지분 기준 주주가 법인이라 개인 상속세는 대표·개인 주주를 확인한 뒤 계산합니다.','"대표님 개인이 갖고 계신 지분은 어느 정도세요? 위 법인 주주의 지분도 갖고 계세요?"');
   else if(R.inhNow){const t=R.inhNow.lo;add('inh','상속세 재원',t>=5||(R.age>=60&&t>0)?'r':t>0?'o':'g',`예상 상속세 ${f1(R.inhNow.lo)}~${f1(R.inhNow.hi)}, 10년 후 ${f1(R.inh10.lo)}~${f1(R.inh10.hi)}${c.kids==null?' (자녀 수를 넣으면 배우자공제를 반영해 범위가 좁아짐)':''}`,'"오늘 일이 생기면 가족분들이 상속세를 어떤 돈으로 내실 수 있을까요?"')}
@@ -854,7 +871,8 @@ function parseDocInfo(rows){
       if(r&&!/합계|소계/.test(r[2])){const toks=r[4].trim().split(/\s+/),L=toks.length,last=toks[L-1],lv=+last.replace(/,/g,''),pv=L>1?+toks[L-2].replace(/,/g,''):null;
         const n=(/\./.test(last)||(pv!=null&&lv>0&&lv<=100&&pv>lv))?pv:lv;
         const j=(r[3].match(/(\d{6})\s*-?\s*([\d*])/)||prevJ||[]);
-        if(n>0)SH.push({name:r[2],birth:j[1]?birthYear(j[1],j[2]):null,n,code:r[5]});prevJ=null;return}
+        const n0=L>=4&&+toks[1].replace(/,/g,'')<=100?+toks[0].replace(/,/g,''):null;
+        if(n>0)SH.push({name:r[2],birth:j[1]?birthYear(j[1],j[2]):null,n,n0,code:r[5]});prevJ=null;return}
       /* 옛 서식(구분 없이 주민번호가 같은 줄) */
       const o=t.match(/^\d{1,3}\s+(?:개인|법인|기타)?\s*([가-힣()㈜A-Za-z0-9]{2,30}?)\s+(\d{6})\s*-?\s*([\d*])?[\d*]{0,6}\s.*?([\d,]+)\s+(\d{1,3}(?:\.\d+)?)\s+(0\d|10)$/)||
               t.match(/^\d{1,3}\s+(?:개인|법인|기타)?\s*([가-힣()㈜A-Za-z0-9]{2,30}?)\s+(\d{3}-\d{2}-\d{5})\s.*?([\d,]+)\s+(\d{1,3}(?:\.\d+)?)\s+(0\d|10)$/);
@@ -915,8 +933,8 @@ function parseDocInfo(rows){
     m=S.match(/목\s*적\s+1\s*\.\s*(.+?)\s+1\s*\./);if(m&&!info.ind)info.ind=m[1].slice(0,30);
   }
   return info}
-const shText=sh=>sh.map(s=>`${s.name} / ${REL[s.code]||s.code} / ${s.birth||''} / ${fmtIn(s.n)}`).join('\n');
-function parseShList(t){return String(t||'').split(/\n/).map(l=>l.split('/').map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],code:relCode(a[1]),birth:+a[2]||null,n:+(String(a[3]||'').replace(/,/g,''))||0}))}
+const shText=sh=>sh.map(s=>`${s.name} / ${REL[s.code]||s.code} / ${s.birth||''} / ${fmtIn(s.n)}${s.n0!=null?' / 기초 '+fmtIn(s.n0):''}`).join('\n');
+function parseShList(t){return String(t||'').split(/\n/).map(l=>l.split('/').map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],code:relCode(a[1]),birth:+a[2]||null,n:+(String(a[3]||'').replace(/,/g,''))||0,n0:/\d/.test(a[4]||'')?+String(a[4]).replace(/[^\d]/g,''):null}))}
 function applyInfo(info,notes){
   const set=(id,v)=>{if(v==null||v==='')return;const e=$(id);e.value=e.classList.contains('num')?fmtIn(v):v};
   set('co',info.co||info.coReg);set('officers',info.officers);set('ind',info.ind);set('ceoName',info.ceoName);set('founded',info.founded??info.foundedEst);

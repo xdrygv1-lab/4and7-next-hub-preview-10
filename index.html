@@ -1714,7 +1714,7 @@ function showGo(){tpl('tpl-go');document.title='업체 분석 · 4&7 NEXT 허브
   const caExt=()=>{try{const w=frCa.contentWindow;if(!w||!w.calc)return null;const R=w.calc();if(R.stake==null&&R.retained==null&&!R.a.assets)return null;
     return{whole:R.val?R.val.v:null,share:R.c.share??100,stake:R.stake??null,projW:R.proj?R.proj.map(p=>[p.k,p.val]):[],re:R.reRatio>=.5,young:R.years!=null&&R.years<3,mode:R.val&&R.val.mode,gwOff:R.val&&R.val.gwOff,
       yrs:[0,1,2].filter(i=>(R.h.pretax[i]??R.h.ni[i])!=null).length,retained:R.retained,re10:R.proj?R.proj[3].re:null,loan:R.loanKnown?R.a.loan:null,
-      need:(R.a.ap||R.a.stb||R.a.ltb||R.a.cash)?R.need:null,inh:R.inhNow||null,ind:R.c.ind||'',sal:R.salNow||null}}catch(e){return null}};
+      need:(R.a.ap||R.a.stb||R.a.ltb||R.a.cash)?R.need:null,inh:R.inhNow||null,ind:R.c.ind||'',sal:R.salNow||null,nom:R.nom||null}}catch(e){return null}};
   const sync=()=>{try{frAp.contentWindow.setExt&&frAp.contentWindow.setExt(caExt())}catch(e){}};
   /* 11/25: 업체 분석 화면은 컨셉 진단(위) + 한눈에 보는 진단 보고서(아래)를 같이 보여 줌 */
   const showRD=()=>{try{const d=frAp.contentDocument,rp=d.getElementById('t-rp'),dx=d.getElementById('t-dx');if(!rp||!dx)return;rp.hidden=false;dx.hidden=false;d.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==='dx'))}catch(e){}setTimeout(fit,200)};

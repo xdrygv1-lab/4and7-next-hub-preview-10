@@ -617,6 +617,17 @@ const CONCEPTS=[
   bring:'잉여금을 배당·상여·퇴직금으로 가져올 때 세금 비교표',intro:'대표님처럼 회사에 이익이 쌓여 있는',
   angle:'"퇴직금은 세율이 낮다", 공동사업이면 "하나로 묶어둘 필요성"',
   pc:'급여·배당·퇴직금 정관 셋팅 → 퇴직금 재원(경정기 / 자산처리형 종신)',ff:['이익잉여금 규모와 인출 방식','정관상 임원 퇴직금 규정','공동대표 지분과 관계'],ps:[]},
+ {id:'nomTrust',name:'명의신탁주식 환원',card:'',
+  /* 11/27 베타: 업체 분석 엔진(EXT.nom)이 잡은 명의신탁 의심. 혼자 열면 차명주주 체크 · 업력 · 대표 지분으로 */
+  test:c=>{const s=[];if(c.form!=='법인')return s;const N=(typeof EXT!=='undefined'&&EXT&&EXT.nom)||null;
+    if(N){s.push([N.lv==='r'?6:4,'명의신탁 의심: '+N.why.slice(0,2).join(' · ')]);N.why.slice(2).forEach(w=>s.push([1,w]));return s}
+    const fy=nz(c.years)?new Date().getFullYear()-c.years:null,old=fy&&fy<=2001,low=nz(c.share)&&c.share<50;
+    if(c.f_nominee)s.push([5,'차명주주 있음']);if(old&&(c.f_nominee||low))s.push([2,`${fy}년 무렵 설립: 발기인이 여럿 필요하던 때`]);if(low&&(old||c.f_nominee))s.push([2,`대표 지분 ${c.share}%`]);return s},
+  need:'남의 이름으로 된 주식을 실제 주인에게 되돌리기',alt:'회사 세울 때 이름만 빌려 올린 주식은 주식가치가 오를수록, 그분들께 일이 생길수록 되찾기 어려워집니다. 지금 확인해서 대표님 이름으로 되돌리는 방법이 있습니다.',
+  bring:'주주별 실제 주인 확인표와 되돌리는 방법 비교(실제소유자 확인 · 양수 · 증여)',intro:'대표님처럼 오래전에 여러 분 이름으로 회사를 세우신',
+  angle:'"예전엔 발기인이 여럿 있어야 회사를 세울 수 있었죠" (설립 연도 이야기로 자연스럽게)',
+  pc:'명의신탁주식 실제소유자 확인(2001.7.23 이전 설립 · 중소기업 · 설립 때 발기인 등 요건) 또는 양수·증여 비교 → 되돌린 뒤 지분가치·상속세 다시 계산 → 상속세 재원. 증여의제·가산세·제척기간은 세무사 검토',
+  ff:['설립 때 발기인 명단과 지금 주주 명단','주주별 실제 주인과 연락 가능 여부','이름 빌려준 분과의 관계 · 확인서 여부','주식 살 때 돈을 실제로 누가 냈는지'],ps:[]},
  {id:'loanClear',name:'가지급금 해소',card:'',
   test:c=>{const s=[];if(c.form!=='법인')return s;if(c.f_loan)s.push([3,'가지급금·업무무관자산']);if(c.f_retained)s.push([1,'잉여금 있음: 해소 재원']);return s},
   need:'가지급금 인정이자·이중과세 부담',alt:'대표님 이름으로 빠져 있는 돈은 매년 이자가 붙고, 나중에 한꺼번에 세금이 됩니다. 몇 년에 걸쳐 정리하는 길이 있습니다.',
@@ -1484,10 +1495,11 @@ function issues(c){const out=[],v=valuation(c),f=lastFS||{},add=(n,name,lv,line,
   else if(c.f_familyLoss)add(6,'CEO 유고 자금','o','대표님 유고 시 가족과 회사가 버틸 자금을 확인해야 합니다.',['protect']);
   else add(6,'CEO 유고 자금','x','부채와 현금성자산이 있으면 필요자금을 계산합니다.',[]);
   // 7 주주 구성
-  if(c.f_nominee)add(7,'주주 구성','r','차명주주가 있어 주식가치가 오르기 전에 정리해야 합니다.',['inherit','succession','family']);
+  {const NM=EXT&&EXT.nom;if(NM&&c.form==='법인')add(7,'주주 구성 · 명의신탁 의심',NM.lv,`명의신탁 의심: ${NM.why.slice(0,3).join(', ')}. 주식가치가 오르기 전에 실제 주인을 확인해 되돌려야 합니다.`,['nomTrust','inherit','succession']);
+  else if(c.f_nominee)add(7,'주주 구성 · 명의신탁 의심','r','차명주주가 있어 주식가치가 오르기 전에 실제 주인에게 되돌려야 합니다.',['nomTrust','inherit','succession','family']);
   else if(c.form==='법인'&&nz(c.share)&&c.share>=90&&nz(c.kids)&&c.kids>0)add(7,'주주 구성','o',`대표님 지분이 ${c.share}%로, 가족 지분 계획을 점검할 시점입니다.`,['family','succession']);
   else if(c.form==='법인'&&nz(c.share))add(7,'주주 구성','g','주주 구성에 큰 문제는 보이지 않습니다.',[]);
-  else add(7,'주주 구성','x','주주명부를 받으면 판단합니다.',[]);
+  else add(7,'주주 구성','x','주주명부를 받으면 판단합니다.',[])}
   // 8 상속세 재원 (지분만, 일괄공제 5억, 현행 세율 대략)
   if(v){const I=inhEst(c,v.now),t=I.lo;add(8,'상속세 재원',t>=5||(nz(c.age)&&c.age>=60&&t>0)?'r':t>0?'o':'g',t>0?`대표님 지분만으로도 예상 상속세가 약 ${Math.abs(I.hi-t)<0.05?eok1(t):eok1(t)+'~'+eok1(I.hi)}입니다${nz(c.share)?'':' (주주명부가 없어 지분 100%로 가정)'}. 준비된 재원을 확인해야 합니다.`:'지분 기준 상속세 부담은 크지 않습니다.',['inherit','policy','estate'])}
   else if(c.f_realEstate)add(8,'상속세 재원','o','부동산 비중이 높아 상속세 낼 현금이 부족할 수 있습니다.',['estate','policy']);
@@ -1604,6 +1616,11 @@ function convMods(c){const O=[],p=nz(c.profit)&&c.profit>0?c.profit:null,mr=p?Ma
   return O}
 function cmRow(o,x){return `${x[0]}: ${x.slice(1).map((v,j)=>v===''?'':((o.rows[0][j+1]||'')+' '+v).trim()).filter(Boolean).join(' / ')}`}
 function closeMods(c,dx,IS){const ids=dx.slice(0,3).map(d=>d.id),lv=n=>(IS.find(i=>i.n===n)||{}).lv,hot=n=>['r','o'].includes(lv(n)),corp=c.form==='법인',O=[],i8=IS.find(i=>i.n===8),i2=IS.find(i=>i.n===2);
+  if(corp&&ids.includes('nomTrust')){const N=typeof EXT!=='undefined'&&EXT&&EXT.nom;O.push({type:'steps',label:'명의신탁 되돌리기',kick:'NOMINEE · 이름만 빌린 주식',h:['이름만 빌린 주식은','<em>가치가 오르기 전에 되돌립니다</em>'],
+    sub:(N?N.why.slice(0,2).join(' · ')+'. ':'')+'주식가치가 오르거나 이름 빌려준 분께 일이 생기면 되찾기 어렵고 비용이 커집니다.',
+    steps:[['확인','설립 때 발기인 · 지금 주주 · 실제 주인'],['방법 고르기','실제소유자 확인 신청 · 양수 · 증여 비교'],['되돌리기','명의 변경 · 주식 변동 신고'],['다시 계산','지분가치 · 상속세 · 승계 계획']],
+    src:'실제소유자 확인 신청은 2001.7.23 이전 설립 중소기업 등 요건이 있음 · 증여세·가산세는 세무사 검토',faq:['이름 빌려준 분이 돌려주지 않으면요?','그래서 관계가 좋을 때, 주식가치가 낮을 때 먼저 정리합니다. 확인서와 돈이 오간 자료를 같이 준비합니다.'],
+    say:'회사 세우실 때 이름만 빌려 올린 주식이 있으면, 가치가 오르거나 그분들께 일이 생기기 전에 대표님 이름으로 되돌려 두는 게 좋습니다. 방법이 몇 가지 있어 같이 비교해 드리겠습니다.'})}
   if(!corp&&ids.includes('corpConv'))convMods(c).forEach(o=>O.push(o));
   if(corp&&(hot(8)||ids.some(x=>['inherit','policy','estate','family','succession'].includes(x))))O.push({type:'steps',label:'상속세 계산 흐름',kick:'TAX · 상속세는 이렇게 계산됩니다',h:['상속세는','<em>세 단계로 계산됩니다</em>'],sub:i8&&i8.lv!=='x'?i8.line:'회사 주식도 상속재산에 들어갑니다.',
     steps:[['모으기','회사 주식 · 부동산 · 금융자산 · 10년 안에 자녀에게 준 재산'],['빼기','채무 · 장례비 · 상속공제 (일괄 5억, 배우자 공제 등)'],['곱하기','과세표준 1억까지 10% · 5억 20% · 10억 30% · 30억 40% · 넘으면 50%']],src:'현행 상속세 및 증여세법 세율 기준 · 실제 세액은 세무사 검토',
