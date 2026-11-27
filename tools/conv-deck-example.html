@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가맹점 A점 법인전환</title>
+<style>
+/* ---------- 폰트 (fonts 폴더, 강의안 제작 글꼴 사본) ---------- */
+@font-face{font-family:'Paperlogy';font-weight:600;src:url("../fonts/Paperlogy-7Bold.ttf")}
+@font-face{font-family:'Paperlogy';font-weight:700;src:url("../fonts/Paperlogy-7Bold.ttf")}
+@font-face{font-family:'Paperlogy';font-weight:800;src:url("../fonts/Paperlogy-7Bold.ttf")}
+@font-face{font-family:'Freesentation';font-weight:400;src:url("../fonts/Freesentation-4Regular.ttf")}
+@font-face{font-family:'Freesentation';font-weight:500;src:url("../fonts/Freesentation-4Regular.ttf")}
+@font-face{font-family:'Freesentation';font-weight:600;src:url("../fonts/Freesentation-7Bold.ttf")}
+@font-face{font-family:'Freesentation';font-weight:700;src:url("../fonts/Freesentation-7Bold.ttf")}
+@font-face{font-family:'Inter';font-weight:100 900;src:url("../fonts/Inter-Variable.ttf")}
+
+:root{
+  --page:#06070a; --slide:#0a0b0d; --card-d:#14161c; --card-dh:#1a1d24; --card-m:#2a2f38; --card-l:#F7F7F7;
+  --blue:#0052FF; --blue-l:#4d8bff; --red:#E5322D; --sub:#5b616e; --sub-d:#a8acb3; --line:#2a2d33;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--page);overflow:hidden}
+body{font-family:'Inter','Freesentation',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:var(--slide);overflow:hidden}
+section{position:absolute;inset:0;background:var(--slide);display:none}
+section[data-on]{display:block}
+.abs{position:absolute;left:120px;right:120px}
+b,.b{color:var(--blue);font-weight:inherit}
+section > .t b, .punch b, .cap b{color:var(--blue-l)}
+.r{color:var(--red)}
+.num{font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* 좌표 고정: 제목·부제·페이지 */
+.t{position:absolute;left:120px;right:120px;top:112px;font-family:'Paperlogy';font-weight:700;font-size:58px;line-height:1.2;letter-spacing:-.02em}
+.sub{position:absolute;left:120px;right:120px;top:196px;font-size:28px;font-weight:500;color:var(--sub-d)}
+.pg{position:absolute;right:120px;bottom:48px;font-size:24px;font-weight:500;color:var(--sub-d);font-family:'Inter'}
+.foot{position:absolute;left:120px;right:330px;bottom:44px;font-size:24px;line-height:1.4;color:var(--sub-d)}
+
+/* 카드·칩 */
+.cl{background:var(--card-l);color:#0a0b0d;border-radius:24px;border:2px solid transparent;transition:transform .3s var(--ease),border-color .3s var(--ease)}
+.cl:hover{transform:translateY(-4px);border-color:var(--blue)}
+.cd{background:var(--card-d);border-radius:24px;border:2px solid var(--line);transition:transform .3s var(--ease),background .3s var(--ease),border-color .3s var(--ease)}
+.cd:hover{transform:translateY(-4px);background:var(--card-dh);border-color:var(--blue-l)}
+.chip{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:100px;font-size:24px;font-weight:600;border:2px solid var(--line);color:var(--sub-d);white-space:nowrap}
+.chip.bl{border-color:var(--blue);color:#fff;background:rgba(0,82,255,.14)}
+.chip.rd{border-color:var(--red);color:var(--red)}
+.cl .chip{border-color:#dee1e6;color:var(--sub)}
+.cl .chip.bl{border-color:var(--blue);color:var(--blue);background:rgba(0,82,255,.06)}
+.cl .chip.rd{border-color:var(--red);color:var(--red);background:rgba(229,50,45,.06)}
+.punch{font-family:'Paperlogy';font-weight:700;font-size:42px;line-height:1.35}
+
+/* ---------- 모션 ---------- */
+@keyframes up{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+[data-a]{opacity:0}
+section[data-on] [data-a="up"]{animation:up .8s var(--ease) both;animation-delay:var(--d,0s)}
+section[data-on] [data-a="fin"]{animation:fin .8s var(--ease) both;animation-delay:var(--d,0s)}
+section[data-on] [data-a="grow"]{opacity:1;transform-origin:left center;animation:growX 1.1s var(--ease) both;animation-delay:var(--d,0s)}
+section[data-on] [data-a="growy"]{opacity:1;transform-origin:center bottom;animation:growY 1s var(--ease) both;animation-delay:var(--d,0s)}
+
+/* 클릭 단계 */
+[data-s]{opacity:0;transform:translateY(24px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+section.s1 [data-s="1"],section.s2 [data-s="1"],section.s3 [data-s="1"],
+section.s2 [data-s="2"],section.s3 [data-s="2"],
+section.s3 [data-s="3"]{opacity:1;transform:none}
+
+/* ---------- 1. 표지 ---------- */
+.cover-k{top:300px;font-size:30px;font-weight:600;color:var(--sub-d)}
+.cover-t{top:362px;font-family:'Paperlogy';font-weight:800;font-size:120px;line-height:1.12;letter-spacing:-.03em}
+.cover-s{top:640px;font-size:36px;font-weight:500}
+.cover-m{bottom:110px;font-size:26px;color:var(--sub-d);display:flex;gap:28px;align-items:center}
+.cover-m i{width:2px;height:24px;background:var(--line)}
+
+/* ---------- 2. 프로필 ---------- */
+.ph{position:absolute;left:120px;top:150px;width:560px;height:780px;border-radius:24px;overflow:hidden;background:#e8eaee}
+.ph img{position:absolute;height:840px;left:-174px;top:-6px}
+.pf{position:absolute;left:780px;right:120px;top:170px;display:flex;flex-direction:column;gap:30px}
+.pf .en{font-family:'Inter';font-weight:600;font-size:24px;letter-spacing:.12em;color:var(--sub-d)}
+.pf h2{font-family:'Paperlogy';font-weight:800;font-size:84px;line-height:1.1;margin-top:21px}
+.pf ul{list-style:none;display:flex;flex-direction:column;gap:16px;margin-top:10px}
+.pf li{font-size:30px;font-weight:500;line-height:1.4;padding-left:28px;position:relative;color:#e6e8eb}
+.pf li::before{content:"";position:absolute;left:0;top:21px;width:12px;height:2px;background:var(--sub-d)}
+.pf .hl{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+.pf blockquote{margin-top:20px;padding-top:34px;border-top:1px solid var(--line);font-size:32px;font-weight:500;line-height:1.55;color:#fff}
+
+/* ---------- 3. 현황 막대 ---------- */
+.pan{position:absolute;top:290px;width:780px;height:540px}
+.pan.pl{left:120px}.pan.pr{left:1020px}
+.pan .hd{display:flex;justify-content:space-between;align-items:baseline}
+.pan .hd span{font-family:'Paperlogy';font-weight:700;font-size:36px}
+.pan .hd em{font-style:normal;font-family:'Inter';font-weight:700;font-size:30px;color:var(--blue-l)}
+.bc{position:absolute;left:0;right:0;top:90px;height:380px;display:grid;grid-template-columns:repeat(3,1fr);gap:56px;align-items:end;border-bottom:2px solid var(--line)}
+.bc .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;height:100%}
+.bc .v{font-family:'Inter';font-weight:800;font-size:40px;line-height:1}
+.bc .v small{font-size:24px;font-weight:700;margin-left:2px}
+.bc .bar{width:100%;border-radius:16px 16px 0 0;background:var(--card-m)}
+.bc .c.hi .bar{background:var(--blue)}
+.yr{position:absolute;left:0;right:0;top:486px;display:grid;grid-template-columns:repeat(3,1fr);gap:56px;text-align:center;font-family:'Inter';font-weight:600;font-size:26px;color:var(--sub-d)}
+.strip{top:880px;display:flex;align-items:center;gap:0;background:var(--card-d);border:2px solid var(--line);border-radius:24px;height:104px;padding:0 40px}
+.strip div{flex:1;display:flex;align-items:baseline;gap:16px;font-size:26px;color:var(--sub-d)}
+.strip div strong{font-family:'Inter';font-weight:800;font-size:36px;color:#fff}
+.strip i{width:2px;height:44px;background:var(--line);margin:0 36px}
+
+/* ---------- 4. 누진세율 사다리 ---------- */
+.lad{position:absolute;left:120px;top:290px;width:1060px;display:flex;flex-direction:column;gap:12px}
+.lr{display:grid;grid-template-columns:300px 1fr 120px;align-items:center;gap:24px;height:58px;padding:0 20px;border-radius:16px}
+.lr .k{font-size:26px;font-weight:500;color:var(--sub-d);white-space:nowrap}
+.lr .tr{height:20px;border-radius:100px;background:var(--card-d);position:relative;overflow:hidden}
+.lr .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:100px;background:var(--card-m)}
+.lr .p{font-family:'Inter';font-weight:700;font-size:30px;text-align:right}
+.lr.hi{background:rgba(0,82,255,.12);box-shadow:inset 0 0 0 2px var(--blue-l)}
+.lr.hi .k{color:#fff;font-weight:600}
+.lr.hi .tr i{background:var(--blue)}
+.lr.hi .p{color:var(--blue-l)}
+.kp{position:absolute;left:1240px;right:120px;top:290px;display:flex;flex-direction:column;gap:22px}
+.kp .cd{padding:28px 36px;display:flex;flex-direction:column;gap:8px}
+.kp .lb{font-size:26px;font-weight:600;color:var(--sub-d)}
+.kp .v{font-family:'Inter';font-weight:800;font-size:64px;line-height:1.05}
+.kp .v small{font-family:'Freesentation';font-size:30px;font-weight:700;margin-left:6px}
+.kp .cd.main{background:var(--blue);border-color:var(--blue)}
+.kp .cd.main .lb,.kp .cd.main p{color:rgba(255,255,255,.85)}
+.kp p{font-size:24px;color:var(--sub-d);line-height:1.4}
+
+/* ---------- 5. 세율 대비 ---------- */
+.vs{top:290px;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.vs > div{border-radius:24px;padding:44px 52px;display:flex;flex-direction:column;gap:12px;min-height:420px}
+.vs .a{background:var(--card-d);border:2px solid var(--line)}
+.vs .bq{background:var(--blue)}
+.vs .lb{font-size:30px;font-weight:600}
+.vs .a .lb{color:var(--sub-d)}
+.vs .bq .lb{color:rgba(255,255,255,.88)}
+.vs .rt{font-family:'Inter';font-weight:900;font-size:150px;line-height:1;letter-spacing:-.04em;margin-top:6px}
+.vs .rt small{font-size:64px;font-weight:800}
+.vs .rg{font-size:28px;font-weight:500}
+.vs .a .rg{color:var(--sub-d)}
+.vs .tx{margin-top:auto;padding-top:24px;border-top:1px solid rgba(255,255,255,.18);display:flex;justify-content:space-between;align-items:baseline;font-size:28px}
+.vs .tx strong{font-family:'Inter';font-weight:800;font-size:44px}
+.rates{top:760px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.rates > span:first-child{font-size:26px;font-weight:600;color:var(--sub-d);margin-right:8px}
+.rates .chip{height:52px;font-size:26px}
+.rates .chip.bl{font-weight:700}
+.p5{top:870px}
+
+/* ---------- 6. 구조 비교 막대 ---------- */
+.sb{position:absolute;left:120px;right:120px}
+.sb .hd{display:flex;align-items:baseline;gap:18px;margin-bottom:18px}
+.sb .hd strong{font-family:'Paperlogy';font-weight:700;font-size:36px}
+.sb .hd span{font-size:26px;color:var(--sub-d)}
+.sbar{display:flex;height:140px;border-radius:22px;overflow:hidden}
+.sbar > div{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 24px;white-space:nowrap;min-width:0}
+.sbar > div span{font-size:24px;font-weight:500;color:rgba(255,255,255,.82)}
+.sbar > div strong{font-family:'Inter';font-weight:800;font-size:40px;line-height:1}
+.sbar > div strong small{font-family:'Freesentation';font-size:26px;font-weight:700;margin-left:2px}
+.sbar .tax{background:var(--card-m)}
+.sbar .me{background:var(--blue)}
+.sbar .co{background:transparent;border:3px dashed var(--blue-l);border-left:0;border-radius:0 22px 22px 0}
+.sbar .co span{color:var(--blue-l)}
+.sb .bd{margin-top:16px;font-size:26px;color:var(--sub-d)}
+.p6{top:858px}
+
+/* ---------- 7. 가지급금 ---------- */
+.gj{position:absolute;left:120px;top:290px;width:860px;min-height:520px;padding:48px 52px;display:flex;flex-direction:column;gap:24px}
+.gj h3{font-family:'Paperlogy';font-weight:800;font-size:76px;line-height:1.1}
+.gj p{font-size:30px;line-height:1.55;color:#d4d7dc}
+.gj p.em{color:#fff;font-weight:600}
+.gl{position:absolute;left:1020px;right:120px;top:290px;min-height:520px;padding:20px 48px}
+.gl .row{display:grid;grid-template-columns:1fr;gap:6px;padding:34px 0;border-bottom:1px solid #dee1e6}
+.gl .row:last-child{border-bottom:0}
+.gl .gh{font-size:26px;font-weight:600;color:var(--sub);padding:28px 0 6px}
+.gl .row{padding:36px 0}
+.gl .row h4{font-family:'Paperlogy';font-weight:700;font-size:38px}
+.gl .row h4.rd{color:var(--red)}
+.gp{top:862px;display:flex;align-items:center;gap:20px}
+.gp .pill{height:80px;padding:0 40px;border-radius:100px;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600;border:2px solid var(--line)}
+.gp .pill em{font-style:normal;font-size:24px;font-weight:700;color:var(--sub-d)}
+.gp .pill.go{background:var(--blue);border-color:var(--blue);box-shadow:0 24px 54px rgba(0,82,255,.26)}
+.gp .pill.go em{color:rgba(255,255,255,.85)}
+
+/* ---------- 8. 생애주기 로드맵 ---------- */
+.rm{top:290px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:28px}
+.rm .st{display:flex;align-items:baseline;gap:14px;padding-bottom:22px}
+.rm .st strong{font-family:'Paperlogy';font-weight:700;font-size:40px}
+.rm .st span{font-size:26px;color:var(--sub-d);font-weight:500}
+.rm .ln{grid-column:1/5;height:4px;background:var(--line);border-radius:4px;position:relative;margin-bottom:28px}
+.rm .ln i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,var(--card-m),var(--blue));border-radius:4px}
+.rm .bx{background:var(--card-d);border:2px solid var(--line);border-radius:24px;padding:32px 30px;min-height:330px;display:flex;flex-direction:column;gap:20px;transition:transform .3s var(--ease),border-color .3s var(--ease)}
+.rm .bx:hover{transform:translateY(-4px);border-color:var(--blue-l)}
+.rm .bx h4{font-size:32px;font-weight:600}
+.rm .bx .cs{display:flex;flex-wrap:wrap;gap:12px}
+.cap{font-size:32px;font-weight:600}
+.c8{top:800px}
+
+/* ---------- 9. 영업권 흐름 ---------- */
+.fx{position:absolute;top:280px;width:620px;padding:34px 46px;display:flex;flex-direction:column;gap:14px}
+.fx.fl{left:120px}.fx.fr{right:120px}
+.fx .who{font-size:26px;font-weight:600;color:var(--sub)}
+.fx h3{font-family:'Paperlogy';font-weight:700;font-size:44px;line-height:1.2}
+.fx .ln2{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:20px;padding:12px 0;border-top:1px solid #dee1e6;font-size:28px}
+.fx .ln2 strong{font-family:'Inter';font-weight:800;font-size:34px}
+.fx .ln2 strong.b{color:var(--blue)}
+.mid{position:absolute;left:740px;width:440px;top:330px;display:flex;flex-direction:column;gap:64px;align-items:stretch}
+.ar{display:flex;flex-direction:column;gap:12px;align-items:center}
+.ar .lb{font-size:26px;font-weight:600;color:var(--sub-d)}
+.ar .lb strong{font-family:'Inter';font-weight:800;font-size:44px;color:#fff;display:block;text-align:center}
+.ar .lnx{width:100%;height:4px;background:var(--card-m);position:relative}
+.ar .lnx::after{content:"";position:absolute;right:-4px;top:-10px;border-left:20px solid var(--card-m);border-top:12px solid transparent;border-bottom:12px solid transparent}
+.ar.back .lnx{background:var(--blue)}
+.ar.back .lnx::after{right:auto;left:-4px;border-left:0;border-right:20px solid var(--blue)}
+.gwb{top:836px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:30px;background:var(--card-d);border:2px solid var(--blue-l);border-radius:24px;padding:20px 46px}
+.gwb p{font-size:30px;font-weight:500;line-height:1.4}
+.gwb strong{font-family:'Inter';font-weight:800;font-size:64px;color:var(--blue-l);white-space:nowrap}
+.gwb strong small{font-family:'Freesentation';font-size:32px;font-weight:700;margin-left:4px}
+
+/* ---------- 10. 전환 방법 표 ---------- */
+.mt{top:280px;border-radius:24px;overflow:hidden;background:var(--card-l);color:#0a0b0d}
+.mt table{width:100%;border-collapse:collapse;table-layout:fixed}
+.mt th,.mt td{text-align:center;vertical-align:middle;padding:22px 20px;border-bottom:1px solid #dee1e6;font-size:28px;font-weight:500}
+.mt tr:last-child td{border-bottom:0}
+.mt th{font-family:'Paperlogy';font-weight:700;font-size:30px;background:#eef0f3;padding:26px 20px}
+.mt td:first-child,.mt th:first-child{width:250px;text-align:left;font-weight:600;color:var(--sub);padding-left:36px}
+.mt th.pick{background:var(--blue);color:#fff}
+.mt td.pick{background:#eef3ff;color:var(--blue);font-weight:700}
+.mt th .tag{display:block;font-family:'Freesentation';font-size:24px;font-weight:600;color:rgba(255,255,255,.85);margin-top:4px}
+.mf{top:812px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mf > span{font-size:26px;font-weight:600;color:var(--sub-d);margin-right:6px}
+.p10{top:900px;font-size:34px}
+
+/* ---------- 11. 주주 구성 ---------- */
+.org{position:absolute;left:120px;top:300px;width:900px;height:600px}
+.pp{position:absolute;width:400px;padding:30px 34px;display:flex;flex-direction:column;gap:8px}
+.pp .k{font-size:24px;font-weight:600;color:var(--sub-d)}
+.pp h4{font-family:'Paperlogy';font-weight:700;font-size:40px}
+.pp p{font-size:24px;color:var(--sub-d)}
+.pp.a{left:0;top:0}.pp.c{left:500px;top:0;border-color:var(--blue-l)}
+.corp{position:absolute;left:150px;right:150px;top:380px;height:180px;border-radius:24px;background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 24px 54px rgba(0,82,255,.26)}
+.corp span{font-size:26px;color:rgba(255,255,255,.88);font-weight:500}
+.corp strong{font-family:'Paperlogy';font-weight:700;font-size:44px}
+.vl{position:absolute;width:3px;background:var(--card-m)}
+.vl.a{left:200px;top:180px;height:110px}.vl.c{left:700px;top:180px;height:110px}
+.hl2{position:absolute;left:200px;width:503px;top:288px;height:3px;background:var(--card-m)}
+.vl.m{left:450px;top:290px;height:90px}
+.org .sh{position:absolute;left:470px;top:304px;font-size:24px;font-weight:600;color:var(--sub-d)}
+.why{position:absolute;left:1080px;right:120px;top:300px;padding:16px 44px}
+.why .row{padding:30px 0;border-bottom:1px solid #dee1e6;display:flex;flex-direction:column;gap:8px}
+.why .row:last-child{border-bottom:0}
+.why h4{font-family:'Paperlogy';font-weight:700;font-size:32px;line-height:1.3}
+.why p{font-size:26px;line-height:1.45;color:#2b2f36}
+
+/* ---------- 11-1. 노란우산공제 ---------- */
+.ny4{top:290px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.ny4 .cl{padding:30px 28px;display:flex;flex-direction:column;gap:12px;min-height:250px}
+.ny4 h4{font-family:'Paperlogy';font-weight:700;font-size:32px;white-space:nowrap}
+.ny4 p{font-size:26px;line-height:1.45;color:#2b2f36;word-break:keep-all}
+.nyh{top:594px;font-size:26px;font-weight:600;color:var(--sub-d)}
+.nyt{top:644px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.nyt > div{padding:26px 36px;display:flex;flex-direction:column;gap:6px;min-height:170px}
+.nyt .k{font-size:26px;font-weight:600;color:var(--sub-d)}
+.nyt .v{font-family:'Inter';font-weight:800;font-size:56px;line-height:1.05}
+.nyt .v small{font-family:'Freesentation';font-size:28px;font-weight:700;margin-left:4px}
+.nyt .me{background:var(--blue);border-color:var(--blue)}
+.nyt .me .k{color:rgba(255,255,255,.88);display:flex;justify-content:space-between;align-items:center}
+.nyt .me .k .chip{border-color:rgba(255,255,255,.6);color:#fff;height:40px}
+.nyt .me p{font-size:24px;color:rgba(255,255,255,.88);word-break:keep-all}
+.p11a{top:880px}
+
+/* ---------- 11-2. 노란우산 vs 경영인정기 ---------- */
+.mt.ny td,.mt.ny th{text-align:left;padding-left:36px}
+.mt th .tag.dk{color:var(--sub)}
+.p11b{top:838px}
+
+/* ---------- 12. 경영인정기 구조 ---------- */
+.tl12{top:300px;height:250px}
+.tl12 .axis{position:absolute;left:0;right:0;top:120px;height:4px;background:var(--line)}
+.tl12 .pay{position:absolute;left:0;width:72%;top:84px;height:76px;border-radius:100px;background:var(--blue);display:flex;align-items:center;padding:0 34px;font-size:28px;font-weight:600;transform-origin:left center}
+.tl12 .tail{position:absolute;left:72%;right:0;top:84px;height:76px;border-radius:100px;border:2px dashed var(--card-m);display:flex;align-items:center;justify-content:flex-end;padding:0 34px;font-size:26px;color:var(--sub-d)}
+.tl12 .mk{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%)}
+.tl12 .mk strong{font-family:'Inter';font-weight:800;font-size:30px}
+.tl12 .mk span{font-size:24px;color:var(--sub-d)}
+.tl12 .mk i{width:3px;height:30px;background:#fff;margin-top:4px}
+.tl12 .ex{position:absolute;top:180px;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateX(-50%)}
+.tl12 .ex strong{font-family:'Inter';font-weight:800;font-size:36px;color:var(--blue-l)}
+.tl12 .ex span{font-size:24px;color:var(--sub-d);white-space:nowrap}
+.f4{top:590px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.f4 .cl{padding:28px 36px;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.f4 h4{font-family:'Paperlogy';font-weight:700;font-size:32px}
+.f4 p{font-size:26px;line-height:1.45;color:#2b2f36}
+
+/* ---------- 13. 출구전략 개념 ---------- */
+.xf{top:290px;display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr 40px 1fr;gap:12px;align-items:stretch}
+.xf .cd{padding:30px 30px;display:flex;flex-direction:column;gap:10px;min-height:270px}
+.xf .k,.xv .k{font-size:24px;font-weight:600;color:var(--sub-d)}
+.xf h4{font-family:'Paperlogy';font-weight:700;font-size:34px;white-space:nowrap}
+.xf p,.xv p{font-size:26px;line-height:1.45;color:#d4d7dc;word-break:keep-all}
+.xf .me{background:var(--blue);border-color:var(--blue)}
+.xf .me .k,.xf .me p{color:rgba(255,255,255,.88)}
+.xa{display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--sub-d)}
+.xv{top:600px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.xv .cd{padding:28px 40px;display:flex;flex-direction:column;gap:8px}
+.xv h4{font-family:'Paperlogy';font-weight:700;font-size:38px}
+.xv .hi{border-color:var(--blue-l)}
+.xv .hi h4{color:var(--blue-l)}
+.p16{top:850px;font-size:40px}
+
+/* ---------- 연결: 법인 돈을 개인으로 ---------- */
+.br3{top:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.br3 .cd{padding:40px 44px;display:flex;flex-direction:column;gap:14px;min-height:380px}
+.br3 .k{font-size:26px;font-weight:600;color:var(--sub-d)}
+.br3 h4{font-family:'Paperlogy';font-weight:700;font-size:60px}
+.br3 p{font-size:28px;line-height:1.5;color:#d4d7dc;word-break:keep-all;margin-top:auto}
+.br3 .me{background:var(--blue);border-color:var(--blue);box-shadow:0 24px 54px rgba(0,82,255,.26)}
+.br3 .me .k,.br3 .me p{color:rgba(255,255,255,.9)}
+.p13{top:800px}
+
+/* ---------- 예시 효과분석 ---------- */
+.tot2{top:300px;display:flex;flex-direction:column;gap:64px}
+.tot2 .row{display:grid;grid-template-columns:380px 1fr;gap:40px;align-items:center}
+.tot2 .lab{display:flex;flex-direction:column;font-family:'Paperlogy';font-weight:700;font-size:36px}
+.tot2 .lab small{font-family:'Freesentation';font-weight:500;font-size:24px;color:var(--sub-d);margin-top:6px}
+.tot2 .lab strong{font-family:'Inter';font-weight:800;font-size:64px;line-height:1;color:var(--blue-l);letter-spacing:-.03em;margin-top:14px}
+.tot2 .dim .lab strong{color:#fff}
+.tot2 .stk{display:flex;height:92px;border-radius:18px;overflow:hidden}
+.tot2 .stk div{display:flex;align-items:center;gap:12px;padding:0 26px;font-size:28px;font-weight:700;white-space:nowrap}
+.tot2 .stk span{font-family:'Inter';font-weight:800}
+.tot2 .co{background:var(--card-m)}
+.tot2 .me{background:var(--blue)}
+.tot2 .gy{background:#3a404b}
+.tot2 .stk2{display:flex;align-items:center;gap:24px}
+.tot2 .neg{font-family:'Inter','Freesentation';font-size:28px;font-weight:800;color:var(--red);white-space:nowrap}
+.tot2 .bd{margin-top:14px;font-size:24px;color:var(--sub-d)}
+.p14{top:800px;font-size:40px}
+
+/* ---------- 12-1. 대법원·국세청 관점 ---------- */
+.rl{top:268px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.rc{border-radius:24px;overflow:hidden;background:#fff;border:2px solid transparent;transition:transform .3s var(--ease),border-color .3s var(--ease)}
+.rc:hover{transform:translateY(-4px);border-color:var(--blue-l)}
+.rc-h{height:104px;display:flex;align-items:center;gap:26px;padding:0 40px;background:var(--blue)}
+.rc.nts .rc-h{background:#0a3fb8}
+.rc-h strong{font-family:'Paperlogy';font-weight:800;font-size:40px;color:#fff}
+.rc-h span{font-size:28px;font-weight:600;color:rgba(255,255,255,.88)}
+.rc-b{height:516px;padding:26px 34px;display:flex;align-items:center;justify-content:center}
+.rc-b img{display:block;max-width:100%;max-height:100%}
+
+/* ---------- 15. 절차·일정 ---------- */
+.ph3{top:290px;display:grid;grid-template-columns:5fr 4fr 3fr;gap:24px}
+.ph3 > div{border-radius:24px;padding:34px 36px;display:flex;flex-direction:column;gap:18px;min-height:560px}
+.ph3 .d{font-family:'Inter';font-weight:700;font-size:26px;color:var(--sub-d)}
+.ph3 h4{font-family:'Paperlogy';font-weight:700;font-size:38px;line-height:1.25}
+.ph3 ol{list-style:none;display:flex;flex-direction:column;gap:14px;counter-reset:n}
+.ph3 li{font-size:27px;line-height:1.4;display:grid;grid-template-columns:44px 1fr;align-items:start}
+.ph3 li::before{counter-increment:n;content:counter(n);font-family:'Inter';font-weight:700;font-size:24px;color:var(--sub-d);padding-top:3px}
+.ph3 li small{grid-column:2;font-size:24px;color:var(--sub-d)}
+.ph3 .p1{background:var(--card-d);border:2px solid var(--line)}
+.ph3 .p2{background:var(--blue)}
+.ph3 .p2 .d,.ph3 .p2 li::before,.ph3 .p2 li small{color:rgba(255,255,255,.85)}
+.ph3 .p3{background:var(--card-d);border:2px solid var(--line)}
+.c15{top:890px;font-size:30px}
+
+/* ---------- 16. 확인 체크리스트 ---------- */
+.chk{top:276px;display:flex;flex-direction:column;gap:12px}
+.ck{display:grid;grid-template-columns:64px 1fr 170px;align-items:center;gap:28px;padding:14px 36px;background:var(--card-d);border:2px solid var(--line);border-radius:24px;cursor:pointer;transition:background .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease)}
+.ck:hover{border-color:var(--blue-l);transform:translateY(-4px)}
+.ck .n{width:60px;height:60px;border-radius:100px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:'Inter';transition:all .3s var(--ease)}
+.ck p{font-size:30px;font-weight:600;line-height:1.3}
+.ck p small{display:block;font-size:24px;font-weight:500;color:var(--sub-d);margin-top:4px}
+.ck .st{justify-self:end;height:48px;padding:0 24px;border-radius:100px;border:2px solid var(--line);display:flex;align-items:center;font-size:24px;font-weight:600;color:var(--sub-d);transition:all .3s var(--ease)}
+.ck.on{border-color:var(--blue);background:rgba(0,82,255,.10)}
+.ck.on .n{background:var(--blue);border-color:var(--blue)}
+.ck.on .st{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ---------- 17. 마무리 ---------- */
+.end-k{top:290px;font-size:34px;font-weight:500;color:var(--sub-d)}
+.end-t b{color:var(--blue-l)}
+.end-t{top:350px;font-family:'Paperlogy';font-weight:800;font-size:112px;line-height:1.15;letter-spacing:-.03em}
+.dec{top:700px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.dec > span{font-size:28px;font-weight:600;color:var(--sub-d);margin-right:10px}
+.dec .pill{height:80px;padding:0 40px;border-radius:100px;display:flex;align-items:center;font-size:30px;font-weight:600;border:2px solid var(--line);transition:all .3s var(--ease)}
+.dec .pill:hover{border-color:var(--blue-l);background:rgba(0,82,255,.14)}
+.dec .ar2{font-size:34px;color:var(--sub-d)}
+
+/* 블랙아웃 */
+#black{position:fixed;inset:0;background:#000;display:none;z-index:9}
+body.bo #black{display:block}
+
+/* ---------- 인쇄(PDF) ---------- */
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{height:auto;overflow:visible;background:var(--slide);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #stage{position:static;transform:none!important;width:1920px;height:auto;overflow:visible}
+  section{display:block!important;position:relative;width:1920px;height:1080px;break-after:page;page-break-after:always;overflow:hidden}
+  [data-a],[data-s]{opacity:1!important;transform:none!important;animation:none!important}
+  #black{display:none!important}
+}
+</style>
+</head>
+<body>
+<!-- 4&7 NEXT 입구 (build_site.py가 모든 페이지 body 맨 앞에 넣음. ../config.json = config.json 경로)
+     11/23: 개인 아이디 추가. 브라우저에는 «아이디:비밀번호» 를 team_pass 로 기억 (팀 공용 비밀번호는 아이디 없이) -->
+<div id="g47" style="position:fixed;inset:0;z-index:2147483000;background:#0a0b0d;display:grid;place-items:center;font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif">
+  <form id="g47f" style="background:#fff;border:0;border-radius:24px;padding:28px 26px;width:min(340px,calc(100vw - 32px));box-shadow:0 6px 24px rgba(0,0,0,.06)">
+    <div style="font-weight:800;font-size:20px;color:#0a0b0d">4&amp;7 NEXT</div>
+    <div style="color:#5f6b66;font-size:14px;margin:6px 0 16px">받으신 아이디와 비밀번호를 넣어 주세요.</div>
+    <input id="g47i" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="아이디 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #dee1e6;border-radius:12px;font-size:16px;margin-bottom:8px">
+    <input id="g47p" type="password" autocomplete="current-password" placeholder="비밀번호" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #dee1e6;border-radius:12px;font-size:16px">
+    <label style="display:flex;gap:6px;align-items:center;margin-top:10px;color:#5f6b66;font-size:13px"><input type="checkbox" id="g47k"> 이 기기에서 로그인 유지</label>
+    <button type="submit" style="margin-top:10px;width:100%;padding:11px;border:0;border-radius:100px;background:#0052FF;color:#fff;font-size:15px;font-weight:700;cursor:pointer">들어가기</button>
+    <div id="g47m" style="color:#E5322D;font-size:13px;margin-top:8px;min-height:1em"></div>
+    <div style="color:#8a938f;font-size:12px;margin-top:4px">운영진도 받은 아이디와 비밀번호로 들어오면 관리 메뉴가 함께 보여요.</div>
+  </form>
+</div>
+<script>(function(){var K='team_pass',CFG='../config.json',g=document.getElementById('g47'),m=document.getElementById('g47m'),v='';
+/* 11/24 상권 «한 번 로그인하면 자동으로 되는 게 불편»: «로그인 유지»를 안 고르면 브라우저(창)를 닫으면 다시 로그인 */
+try{var sm=location.search.match(/[?&]s=([a-z0-9]{8,20})/);if(sm){localStorage.setItem(K,sm[1]);localStorage.setItem('g47keep','1');sessionStorage.setItem('g47s','1');['team_id','team_name','team_staff'].forEach(function(k){localStorage.removeItem(k)});
+  history.replaceState(null,'',location.pathname+location.search.replace(/([?&])s=[a-z0-9]{8,20}&?/,'$1').replace(/[?&]$/,'')+location.hash)}}catch(e){}
+try{if(localStorage.getItem('g47keep')!=='1'&&!sessionStorage.getItem('g47s')){['team_pass','team_id','team_name','team_staff','hub-me'].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}
+try{v=localStorage.getItem(K)||''}catch(e){}
+function ep(){return fetch(CFG,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){return String(j.endpoint||'').trim()}).catch(function(){return ''})}
+var dv='';try{dv=localStorage.getItem('g47dv')||'';if(!dv){dv=Math.random().toString(36).slice(2,10);localStorage.setItem('g47dv',dv)}}catch(e){}
+function keep(j){try{if(j&&j.id){localStorage.setItem('team_id',j.id);localStorage.setItem('team_name',j.name||j.id);
+  var me=null;try{me=JSON.parse(localStorage.getItem('hub-me')||'null')}catch(e){}
+  localStorage.setItem('hub-me',JSON.stringify({name:j.name,branch:j.branch||(j.staff?'운영진':''),boss:!!j.boss,staff:!!j.staff,id:j.id}))}
+  else{localStorage.removeItem('team_id');localStorage.removeItem('team_name')}
+  if(j&&j.staff)localStorage.setItem('team_staff','1');else localStorage.removeItem('team_staff')}catch(e){}}
+function check(p,k){var pg=(location.pathname.split('/').filter(Boolean).pop()||'hub')+(location.hash||'').slice(0,20);return ep().then(function(e){if(!e)return null;return fetch(e+'?action=passcheck&pass='+encodeURIComponent(p)+'&k='+(k||'auto')+'&pg='+encodeURIComponent(pg)+'&dv='+dv+'&r='+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)keep(j);return j&&j.ok?true:false}).catch(function(){return null})})}
+function openTry(){if(/^#login/.test(location.hash))return Promise.resolve(false);
+  return ep().then(function(e){if(!e)return false;return fetch(e+'?action=passcheck&pass=&k=open&pg='+encodeURIComponent((location.pathname.split('/').filter(Boolean).pop()||'hub')+(location.hash||'').slice(0,20))+'&dv='+dv+'&r='+Date.now()).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.ok&&j.open&&j.key){try{localStorage.setItem(K,j.key);localStorage.setItem('g47keep','1');sessionStorage.setItem('g47s','1');['team_id','team_name','team_staff','hub-me'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}return true}return false}).catch(function(){return false})})}
+if(v){g.style.display='none';check(v).then(function(ok){if(ok===false){try{localStorage.removeItem(K)}catch(e){}openTry().then(function(o){if(o){location.reload()}else{g.style.display='grid';m.textContent='비밀번호가 바뀌었어요. 다시 넣어 주세요.'}})}})}
+else{g.style.visibility='hidden';openTry().then(function(o){if(o){g.style.display='none';location.reload()}else{g.style.visibility='visible';var i=document.getElementById('g47i');if(i)i.focus()}})}
+document.getElementById('g47f').addEventListener('submit',function(e){e.preventDefault();var id=document.getElementById('g47i').value.trim().toLowerCase(),p=document.getElementById('g47p').value.trim();if(!p)return;var t=id?id+':'+p:p;m.style.color='#5f6b66';m.textContent='확인 중…';
+  check(t,'new').then(function(ok){if(ok===false){m.style.color='#c0392b';m.textContent=id?'아이디 또는 비밀번호가 맞지 않아요.':'비밀번호가 맞지 않아요.';return}
+    if(ok===null){m.style.color='#c0392b';m.textContent='연결하지 못했어요. 잠시 후 다시 시도해 주세요.';return}
+    try{localStorage.setItem(K,t);sessionStorage.setItem('g47s','1');localStorage.setItem('g47keep',document.getElementById('g47k').checked?'1':'0')}catch(e){}g.style.display='none';try{location.reload()}catch(e){}})});
+})();</script>
+<div id="stage">
+
+<!-- 1. 표지 -->
+<section>
+  <div class="abs cover-k" data-a="up">패스트푸드 가맹점 A점 대표님을 위한</div>
+  <h1 class="abs cover-t" data-a="up" style="--d:.1s">스마트 법인전환</h1>
+  <p class="abs cover-s" data-a="up" style="--d:.25s">법인전환, 당신 사업의 <b>새로운 챕터</b>가 시작됩니다.</p>
+  <div class="abs cover-m" data-a="fin" style="--d:.5s"><span>2023~2025년 재무제표 · 2025년 종합소득세 신고서 기준 · 이름을 뺀 실제 사례 예시</span><i></i><span>[소속] [이름] 세무사</span></div>
+</section>
+
+<!-- 2. 프로필 -->
+<section>
+  <div class="ph" data-a="fin"></div>
+  <div class="pf">
+    <div data-a="up"><div class="en">PROFILE</div><h2>[이름] 세무사</h2></div>
+    <ul data-a="up" style="--d:.1s">
+      <li>[소속 · 직함]</li>
+      <li>[사업단 · 지점]</li>
+      <li>[강의 · 채널 등 대표 경력]</li>
+      <li>[대외 경력]</li>
+    </ul>
+    <div class="hl" data-a="up" style="--d:.2s"><span class="chip bl">법인전환 누적 [ ]건</span></div>
+    <blockquote data-a="up" style="--d:.3s">법인만 부자 만드는 전환은 의미가 없습니다.<br>대표자인 ‘당신’이 <b>진짜 부자</b>가 되는 완전한 로드맵을 제공합니다.</blockquote>
+  </div>
+  <div class="pg"></div>
+</section>
+
+<!-- 3. 현황 -->
+<section>
+  <h2 class="t" data-a="up">3년 만에 매출 <b>1.5배</b>, 이익 <b>1.7배</b>로 커졌습니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">가맹점 A점 손익계산서 (2023~2025년)</p>
+  <div class="pan pl" data-a="fin" style="--d:.1s">
+    <div class="hd"><span>매출</span><em>+52%</em></div>
+    <div class="bc">
+      <div class="c"><div class="v">12.2<small>억</small></div><div class="bar" data-a="growy" style="height:224px;--d:.2s"></div></div>
+      <div class="c"><div class="v">15.4<small>억</small></div><div class="bar" data-a="growy" style="height:282px;--d:.3s"></div></div>
+      <div class="c hi"><div class="v">18.5<small>억</small></div><div class="bar" data-a="growy" style="height:340px;--d:.4s"></div></div>
+    </div>
+    <div class="yr"><span>2023</span><span>2024</span><span>2025</span></div>
+  </div>
+  <div class="pan pr" data-a="fin" style="--d:.2s">
+    <div class="hd"><span>소득세 차감 전 이익</span><em>+69%</em></div>
+    <div class="bc">
+      <div class="c"><div class="v">1.04<small>억</small></div><div class="bar" data-a="growy" style="height:201px;--d:.3s"></div></div>
+      <div class="c"><div class="v">1.45<small>억</small></div><div class="bar" data-a="growy" style="height:280px;--d:.4s"></div></div>
+      <div class="c hi"><div class="v">1.76<small>억</small></div><div class="bar" data-a="growy" style="height:340px;--d:.5s"></div></div>
+    </div>
+    <div class="yr"><span>2023</span><span>2024</span><span>2025</span></div>
+  </div>
+  <div class="abs strip" data-a="up" style="--d:.6s">
+    <div>직원급여 <strong class="num">2.88억</strong></div><i></i>
+    <div>배달수수료 <strong class="num">1.51억</strong></div><i></i>
+    <div>임차보증금 <strong class="num">1.66억</strong></div>
+  </div>
+  <div class="pg"></div>
+</section>
+
+<!-- 4. 지금 내는 세금 -->
+<section>
+  <h2 class="t" data-a="up">작년 매장 3곳 소득 2.92억, 세금으로 약 <b>5,470만 원</b>을 냈습니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">개인사업자 종합소득세율 (지방소득세 포함)</p>
+  <div class="lad" data-a="up" style="--d:.1s">
+    <div class="lr"><span class="k">14백만 원 이하</span><span class="tr"><i style="width:13.3%"></i></span><span class="p">6.6%</span></div>
+    <div class="lr"><span class="k">1천4백만원 - 5천만원</span><span class="tr"><i style="width:33.3%"></i></span><span class="p">16.5%</span></div>
+    <div class="lr"><span class="k">5천만원 - 8천8백만원</span><span class="tr"><i style="width:53.3%"></i></span><span class="p">26.4%</span></div>
+    <div class="lr"><span class="k">8천8백만원 - 1억5천만원</span><span class="tr"><i style="width:77.8%"></i></span><span class="p">38.5%</span></div>
+    <div class="lr hi"><span class="k">1억5천만 원 - 3억원</span><span class="tr"><i style="width:84.4%"></i></span><span class="p">41.8%</span></div>
+    <div class="lr"><span class="k">3억원 - 5억원</span><span class="tr"><i style="width:88.9%"></i></span><span class="p">44%</span></div>
+    <div class="lr"><span class="k">5억원 - 10억원</span><span class="tr"><i style="width:93.3%"></i></span><span class="p">46.2%</span></div>
+    <div class="lr"><span class="k">10억원 -</span><span class="tr"><i style="width:100%"></i></span><span class="p">49.5%</span></div>
+  </div>
+  <div class="kp">
+    <div class="cd main" data-a="up" style="--d:.2s"><span class="lb">2025년 실제 낸 세금</span><span class="v">5,470<small>만 원</small></span><p>소득세 4,200만 + 농특세 847만 + 지방세 420만</p></div>
+    <div class="cd" data-a="up" style="--d:.3s"><span class="lb">추가 이익 1원당 세금</span><span class="v">41.8<small>%</small></span><p>과세표준 2.82억 원, 3억 원을 넘으면 44%</p></div>
+    <div class="cd" data-a="up" style="--d:.4s"><span class="lb">세액공제</span><span class="v" style="font-size:52px">4,505<small>만 원</small></span><p>산출세액 8,705만 원에서 차감 (A점 4,234만)</p></div>
+  </div>
+  <p class="foot">2025년 귀속 종합소득세 신고서 기준. 사업소득 A점 1.91억 원, 다른 2개 매장 1.01억 원 합산. 노란우산공제 200만 원 소득공제 반영.</p>
+  <div class="pg"></div>
+</section>
+
+<!-- 5. 세율 대비 -->
+<section>
+  <h2 class="t" data-a="up">같은 소득, 법인이면 2억 원까지 <b>11%</b>입니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">같은 소득, 다른 세율 (지방소득세 포함)</p>
+  <div class="abs vs">
+    <div class="a" data-a="up" style="--d:.1s">
+      <span class="lb">개인사업자 (지금)</span>
+      <span class="rt num">41.8<small>%</small></span>
+      <span class="rg">1억5천만 원 - 3억원 구간</span>
+      <div class="tx"><span>A점 소득 1.91억 원에 붙는 세금</span><strong class="num">약 7,780만</strong></div>
+    </div>
+    <div class="bq" data-a="up" style="--d:.2s">
+      <span class="lb">법인사업자</span>
+      <span class="rt num">11<small>%</small></span>
+      <span class="rg">과세표준 2억 원 이하</span>
+      <div class="tx"><span>A점 소득 1.91억 원의 법인세</span><strong class="num">약 2,100만</strong></div>
+    </div>
+  </div>
+  <div class="abs rates" data-a="fin" style="--d:.35s">
+    <span>법인세율</span>
+    <span class="chip bl">2억원 11%</span><span class="chip">2억 - 200억 22%</span><span class="chip">200억 - 3,000억 24.2%</span><span class="chip">3,000억 - 27.5%</span>
+  </div>
+  <p class="abs punch p5" data-a="up" style="--d:.45s">다만 법인 돈은 <b>대표님 개인 돈이 아닙니다.</b> 꺼낼 때 다시 세금이 붙습니다.</p>
+  <div class="pg"></div>
+</section>
+
+<!-- 6. 구조 비교 -->
+<section data-steps="2">
+  <h2 class="t" data-a="up">A점만 법인으로 바꿔도 세금이 연 약 <b>5,900만 원</b> 줄어듭니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">2025년 A점 소득 1.91억 원, 다른 2개 매장은 개인 유지, 대표 급여 연 6,000만 원 가정 (세액공제 전)</p>
+  <div class="sb" style="top:300px;--d:.1s" data-a="up">
+    <div class="hd"><strong>개인사업자 유지</strong><span>다른 매장 소득 위에 얹히는 종합소득세 + 지방소득세</span></div>
+    <div class="sbar" data-a="grow" style="--d:.2s">
+      <div class="tax" style="flex:7783"><span>세금</span><strong class="num">7,780<small>만</small></strong></div>
+      <div class="me" style="flex:11306"><span>대표님 손에 남는 돈</span><strong class="num">1.13<small>억</small></strong></div>
+    </div>
+  </div>
+  <div class="sb" style="top:560px">
+    <div class="hd" data-s="1"><strong>법인전환</strong><span>법인세 + 대표 근로소득세</span></div>
+    <div class="sbar" data-s="1">
+      <div class="tax" style="flex:1896"><span>세금</span><strong class="num">1,900<small>만</small></strong></div>
+      <div class="me" style="flex:5544"><span>대표 세후 급여</span><strong class="num">5,540<small>만</small></strong></div>
+      <div class="co" style="flex:11649"><span>법인 통장에 남는 돈</span><strong class="num">1.16<small>억</small></strong></div>
+    </div>
+    <p class="bd" data-s="1">세금 = 법인세 약 1,440만 원 (11%) + 근로소득세 약 460만 원 (본인 1인 기준)</p>
+  </div>
+  <p class="abs punch p6" data-s="2">다만 약 1.2억 원은 <b>법인 통장</b>에 남습니다. 꺼내는 설계가 함께 있어야 합니다.</p>
+  <p class="foot">세액공제 전, 4대보험 별도. A점 소득은 신고서의 사업소득금액(손익계산서 이익 1.76억 원). 2025년 A점 세액공제 4,234만 원은 세감면 포괄양수도로 법인이 승계 (요건 확인).</p>
+  <div class="pg"></div>
+</section>
+
+<!-- 7. 가지급금 -->
+<section>
+  <h2 class="t" data-a="up">현금화 전략 없이 법인전환하면 <b>가지급금</b>이 발생하기 쉽습니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">법인통장에서 금액이 인출되었으나 증빙이 없는 경우 가지급금이 쌓이게 됨</p>
+  <div class="cd gj" data-a="up" style="--d:.1s">
+    <span class="chip rd" style="align-self:flex-start">회사의 ‘암’</span>
+    <h3>가지급금</h3>
+    <p class="em">가지급금은 상환하지 않으면 없어질 때 한번에 급여로 과세됩니다.</p>
+    <p>그 결과 회사를 폐업하거나 지분을 양도할 수 없게 됩니다.</p>
+  </div>
+  <div class="cl gl" data-a="up" style="--d:.2s">
+    <div class="gh">주요 불이익</div>
+    <div class="row"><h4>이자 급여처리</h4></div>
+    <div class="row"><h4>다른 이자 비용처리 불가</h4></div>
+    <div class="row"><h4 class="rd">횡령죄 위험</h4></div>
+  </div>
+  <div class="abs gp" data-a="up" style="--d:.35s">
+    <div class="pill go"><em>최선</em>맞춤형 현금화 전략 수립</div>
+    <div class="pill"><em>차선</em>가지급금 해결 컨설팅</div>
+  </div>
+  <div class="pg"></div>
+</section>
+
+<!-- 8. 생애주기 로드맵 -->
+<section>
+  <h2 class="t" data-a="up">법인 생애주기에 맞춰 <b>꺼내는 순서</b>를 정합니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">법인의 생애주기에 맞춰 종합소득세와 4대보험이 적게 발생하는 현금화 플랜이 필요</p>
+  <div class="abs rm">
+    <div class="st" data-a="up" style="--d:.1s"><strong>유아기</strong><span>초단기</span></div>
+    <div class="st" data-a="up" style="--d:.15s"><strong>청년기</strong><span>단기</span></div>
+    <div class="st" data-a="up" style="--d:.2s"><strong>중년기</strong><span>중기</span></div>
+    <div class="st" data-a="up" style="--d:.25s"><strong>노년기</strong><span>장기</span></div>
+    <div class="ln"><i data-a="grow" style="--d:.3s"></i></div>
+    <div class="bx" data-a="up" style="--d:.35s"><h4>초단기 현금화</h4><div class="cs"><span class="chip">법인카드</span><span class="chip">금전소비대차계약</span></div></div>
+    <div class="bx" data-a="up" style="--d:.42s"><h4>단기 현금화</h4><div class="cs"><span class="chip bl">급여</span><span class="chip bl">배당</span><span class="chip">연두색 번호판</span></div></div>
+    <div class="bx" data-a="up" style="--d:.49s"><h4>중기 현금화</h4><div class="cs"><span class="chip bl">영업권</span><span class="chip">자기주식</span><span class="chip">이익소각</span><span class="chip">무형자산</span><span class="chip">직무발명제</span></div></div>
+    <div class="bx" data-a="up" style="--d:.56s"><h4>장기 현금화</h4><div class="cs"><span class="chip bl">퇴직금</span><span class="chip">상속감자</span></div></div>
+  </div>
+  <p class="abs cap c8" data-a="fin" style="--d:.7s">A점에 먼저 쓸 도구: <b>영업권 · 급여 · 배당 · 퇴직금</b></p>
+  <div class="pg"></div>
+</section>
+
+<!-- 9. 영업권 -->
+<section>
+  <h2 class="t" data-a="up">전환할 때 한 번, <b>영업권</b>으로 법인 돈을 개인에게 옮깁니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">개인 : 영업권 양도 / 법인 : 대가지급</p>
+  <div class="cl fx fl" data-a="up" style="--d:.1s">
+    <span class="who">개인사업자 대표님</span>
+    <h3>영업권 대가<br>기타소득 과세</h3>
+    <div class="ln2"><span>60% 비용 자동인정</span><strong class="num b">1.32억</strong></div>
+    <div class="ln2"><span>세금이 붙는 금액</span><strong class="num">8,800만</strong></div>
+    <div class="ln2"><span>추가 세금 (최고 41.8%)</span><strong class="num">약 3,480만</strong></div>
+  </div>
+  <div class="mid">
+    <div class="ar" data-a="fin" style="--d:.25s"><span class="lb">영업권 양도</span><span class="lnx"></span></div>
+    <div class="ar back" data-a="fin" style="--d:.4s"><span class="lnx"></span><span class="lb">대가 지급 (감정평가 예상액)<strong class="num">2.2억</strong></span></div>
+  </div>
+  <div class="cl fx fr" data-a="up" style="--d:.15s">
+    <span class="who">법인</span>
+    <h3>비용처리<br>5년 감가상각</h3>
+    <div class="ln2"><span>매년 비용</span><strong class="num b">4,400만</strong></div>
+    <div class="ln2"><span>매년 법인세 절감 (11%)</span><strong class="num">약 480만</strong></div>
+    <div class="ln2"><span>5년 합계 법인세 절감</span><strong class="num">약 2,420만</strong></div>
+  </div>
+  <div class="abs gwb" data-a="up" style="--d:.5s">
+    <p>2.2억 원을 받고 세금 약 3,480만 원, 실제 부담률 약 16%.<br>같은 돈을 소득으로 받으면 최고 41.8% 구간입니다.</p>
+    <strong class="num">약 1.85<small>억 원</small></strong>
+  </div>
+  <p class="foot">감정평가사 예상 견적 A점 2.2억 원 기준, 실제 금액은 본 감정평가로 정합니다. 추가 세금은 다른 2개 매장의 2025년 소득에 더해질 때 기준.</p>
+  <div class="pg"></div>
+</section>
+
+<!-- 10. 전환 방법 -->
+<section>
+  <h2 class="t" data-a="up">세액공제를 이어받도록 <b>세감면 포괄양수도</b>로 갑니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">법인에게 맞는 전환방법 (조세특례제한법 제32조 사업양도양수)</p>
+  <div class="abs mt" data-a="up" style="--d:.1s">
+    <table>
+      <tr><th></th><th>일반 포괄 양수도</th><th class="pick">세감면 포괄양수도<span class="tag">A점</span></th><th>현물출자</th><th>중소기업통합</th></tr>
+      <tr><td>양도세, 취득세</td><td>과세, 과세</td><td class="pick">이월과세, 감면</td><td>이월과세, 감면</td><td>이월과세, 감면</td></tr>
+      <tr><td>적합한 상황</td><td>자산·공제 X</td><td class="pick">세액공제 O</td><td>사업용자산 O</td><td>둘 이상 기업 전환</td></tr>
+      <tr><td>세액공제 승계</td><td>승계 X</td><td class="pick">승계</td><td>승계</td><td>승계</td></tr>
+      <tr><td>절차, 비용</td><td>간단, 저렴</td><td class="pick">간단, 저렴</td><td>복잡, 높음</td><td>복잡, 높음</td></tr>
+      <tr><td>자금부담</td><td>부담 X</td><td class="pick">부담 O</td><td>부담 X</td><td>부담 X</td></tr>
+    </table>
+  </div>
+  <div class="abs mf" data-a="fin" style="--d:.3s">
+    <span>A점</span>
+    <span class="chip bl">2025년 세액공제 4,234만 원</span><span class="chip">사업용 부동산 없음</span><span class="chip">2025년 말 순자산 2.63억 원</span>
+  </div>
+  <p class="abs punch p10" data-a="up" style="--d:.4s">순자산 이상 자본금이 필요하지만, <b>세액공제를 법인이 이어받습니다.</b></p>
+  <div class="pg"></div>
+</section>
+
+<!-- 11. 주주 구성 -->
+<section>
+  <h2 class="t" data-a="up">법인 사내이사는 <b>가족 1</b>, 주주 구성부터 설계합니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">법인설립준비: 주주구성 - 가족주주 구성여부</p>
+  <div class="org">
+    <div class="cd pp a" data-a="up" style="--d:.1s"><span class="k">현 개인사업자</span><h4>대표님</h4><p>발기인 · 주주</p></div>
+    <div class="cd pp c" data-a="up" style="--d:.2s"><span class="k">법인 사내이사 (예정)</span><h4>가족 1</h4><p>주주 · 사내이사</p></div>
+    <span class="vl a" data-a="fin" style="--d:.3s"></span><span class="vl c" data-a="fin" style="--d:.3s"></span>
+    <span class="hl2" data-a="fin" style="--d:.35s"></span><span class="vl m" data-a="fin" style="--d:.4s"></span>
+    <span class="sh" data-a="fin" style="--d:.45s">대표님 출자는 순자산 이상</span>
+    <div class="corp" data-a="up" style="--d:.5s"><span>가맹점 A점 운영</span><strong>주식회사 (설립 예정)</strong></div>
+  </div>
+  <div class="cl why" data-a="up" style="--d:.3s">
+    <div class="row"><h4>성장분이 지분에 쌓입니다</h4><p>3년간 이익 1.7배. 앞으로 커지는 가치가 처음 정한 지분대로 나뉩니다.</p></div>
+    <div class="row"><h4>급여·퇴직금 설계의 주인공</h4><p>법인 사내이사로 근속을 쌓아야 퇴직금 현금화가 가능합니다.</p></div>
+    <div class="row"><h4>임원 리스크 방어</h4><p>사내이사를 피보험자로 하는 법인 보험의 기준이 됩니다.</p></div>
+  </div>
+  <div class="pg"></div>
+</section>
+
+<!-- 15. 절차·일정 -->
+<section>
+  <h2 class="t" data-a="up">설립은 1-2주, 다음 해 5월 신고까지 <b>끝까지 관리</b>합니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">법인전환 절차 (일정은 예시)</p>
+  <div class="abs ph3">
+    <div class="p1" data-a="up" style="--d:.1s">
+      <span class="d">2026년 12월</span><h4>법인설립준비</h4>
+      <ol>
+        <li>주주구성 - 가족주주 구성여부</li>
+        <li>관련전문가 선임<small>세무사/회계사, 감정평가사, 법무사</small></li>
+        <li>가맹본부·임대인 협의<small>계약 명의를 법인으로</small></li>
+        <li>영업권감정평가<small>감정평가사를 통한 전략적 영업권 평가</small></li>
+      </ol>
+    </div>
+    <div class="p2" data-a="up" style="--d:.2s">
+      <span class="d">2027년 1월 1일 기준</span><h4>법인전환</h4>
+      <ol>
+        <li>주식회사 설립<small>대표님 발기인, 순자산 이상 출자</small></li>
+        <li>포괄양수도계약체결<small>설립일부터 3개월 이내, 사업 전부 양도</small></li>
+        <li>임원의 선임<small>가족 1 사내이사</small></li>
+        <li>급여, 배당, 퇴직금 전략</li>
+      </ol>
+    </div>
+    <div class="p3" data-a="up" style="--d:.3s">
+      <span class="d">2027년 5월</span><h4>개인, 법인 결산</h4>
+      <ol>
+        <li>개인사업자 결산<small>포괄양수도 기준일로 결산</small></li>
+        <li>소득세 신고</li>
+        <li>법인세 신고<small>2028년 3월</small></li>
+      </ol>
+    </div>
+  </div>
+  <p class="abs cap c15" data-a="fin" style="--d:.45s">설립부터 전환, 관리까지 <b>ONE STOP 서비스</b></p>
+  <div class="pg"></div>
+</section>
+
+<!-- 12-1. 연결: 법인 돈을 개인으로 -->
+<section>
+  <h2 class="t" data-a="up">법인에 쌓이는 돈, 어떻게 <b>개인으로</b> 옮길까요?</h2>
+  <p class="sub" data-a="up" style="--d:.05s">A점을 법인으로 바꾸면 매년 약 1.2억 원이 법인 통장에 남습니다</p>
+  <div class="abs br3">
+    <div class="cd" data-a="up" style="--d:.1s"><span class="k">매달 받는 돈</span><h4>급여</h4><p>근로소득세에 4대보험까지 붙고, 많이 받을수록 세율이 올라갑니다</p></div>
+    <div class="cd" data-a="up" style="--d:.2s"><span class="k">이익을 나누는 돈</span><h4>배당</h4><p>15.4%를 떼고, 연 2,000만 원을 넘으면 다른 소득과 합쳐 다시 과세됩니다</p></div>
+    <div class="cd me" data-a="up" style="--d:.3s"><span class="k">그만둘 때 받는 돈</span><h4>퇴직금</h4><p>퇴직소득으로 따로 과세되어 근속이 길수록 세금이 낮고 4대보험이 없습니다</p></div>
+  </div>
+  <p class="abs punch p13" data-a="up" style="--d:.45s">세금이 가장 적은 길은 퇴직금, 그래서 <b>재원을 미리 쌓아 둡니다.</b></p>
+  <div class="pg"></div>
+</section>
+
+<!-- 11-1. 노란우산공제 -->
+<section>
+  <h2 class="t" data-a="up">대표님은 이미 <b>노란우산</b>으로 퇴직금을 준비 중입니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">소기업·소상공인 대표의 퇴직금 마련 제도 (중소기업중앙회 운영) · 월 5만-100만 원 납입</p>
+  <div class="abs ny4">
+    <div class="cl" data-a="up" style="--d:.1s"><h4>소득공제</h4><p>낸 돈을 사업소득에서 빼 주어 종합소득세가 줄어듭니다</p></div>
+    <div class="cl" data-a="up" style="--d:.17s"><h4>압류 금지</h4><p>사업이 어려워져도 공제금은 압류할 수 없습니다</p></div>
+    <div class="cl" data-a="up" style="--d:.24s"><h4>폐업 때 목돈</h4><p>폐업, 사망, 60세 이후 복리 이자를 붙여 돌려받습니다</p></div>
+    <div class="cl" data-a="up" style="--d:.31s"><h4>퇴직소득 과세</h4><p>받을 때 세율이 낮은 퇴직소득으로 세금을 냅니다</p></div>
+    <div class="cl" data-a="up" style="--d:.38s"><h4>무료 상해보험</h4><p>가입 후 2년간 상해 사망·후유장해 시 월부금 최고 150배, 보험료는 중기중앙회 부담</p></div>
+  </div>
+  <p class="abs nyh" data-a="fin" style="--d:.4s">연간 소득공제 한도 (사업소득금액 기준, 2025년 납입분부터)</p>
+  <div class="abs nyt">
+    <div class="cd" data-a="up" style="--d:.45s"><span class="k">4,000만 원 이하</span><span class="v num">600<small>만 원</small></span></div>
+    <div class="cd" data-a="up" style="--d:.52s"><span class="k">4,000만 원 - 1억 원</span><span class="v num">400<small>만 원</small></span></div>
+    <div class="cd me" data-a="up" style="--d:.59s"><span class="k">1억 원 초과<span class="chip">대표님 2.92억</span></span><span class="v num">200<small>만 원</small></span><p>작년에도 200만 원 공제, 세금 약 84만 원 감소</p></div>
+  </div>
+  <p class="abs punch p11a" data-a="up" style="--d:.7s">좋은 제도지만, 이익이 클수록 <b>공제 한도는 작아집니다.</b></p>
+  <div class="pg"></div>
+</section>
+
+<!-- 11-2. 법인의 노란우산 -->
+<section data-steps="2">
+  <h2 class="t" data-a="up">법인에는 노란우산이 없어, <b>같은 역할의 상품</b>을 씁니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">법인 돈으로 대표의 퇴직금을 준비하도록 보험사가 만들어 판매하는 상품</p>
+  <div class="abs mt ny" data-a="up" style="--d:.1s">
+    <table>
+      <tr><th></th><th>노란우산공제<span class="tag dk">개인사업자</span></th><th class="pick" data-s="1">경영인정기보험<span class="tag">법인</span></th></tr>
+      <tr><td>돈을 넣는 곳</td><td>대표 개인</td><td class="pick" data-s="1">법인</td></tr>
+      <tr><td>세금 혜택</td><td>소득공제 연 200만-600만 원</td><td class="pick" data-s="1">납입 보험료 비용처리</td></tr>
+      <tr><td>목돈 받는 때</td><td>폐업, 사망, 60세 이후</td><td class="pick" data-s="1">7년 이후 해지할 때</td></tr>
+      <tr><td>대표가 받는 방법</td><td>퇴직소득</td><td class="pick" data-s="1">대표 퇴직금으로 지급</td></tr>
+      <tr><td>위기 대비</td><td>압류 금지, 무료 상해보험</td><td class="pick" data-s="1">약관대출, 사망보험금</td></tr>
+    </table>
+  </div>
+  <p class="abs punch p11b" data-s="2">그래서 많은 법인 대표님들이 경영인정기보험을 <b>출구전략</b>으로 활용합니다.</p>
+  <p class="foot">법인 대표 개인도 노란우산에 가입할 수 있으나 총급여 8,000만 원 이하일 때만 소득공제되며, 법인의 비용이 되지는 않습니다.</p>
+  <div class="pg"></div>
+</section>
+
+<!-- 12. 경영인정기 구조 -->
+<section>
+  <h2 class="t" data-a="up">법인 보험은 <b>납입하는 동안 비용</b>, 해지할 때 목돈입니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">경영인 정기보험의 구조: 만기까지 유지하는 것이 아닌 전략적 해지로 환급금 수령 후 엑시트</p>
+  <div class="abs tl12">
+    <div class="axis"></div>
+    <div class="pay" data-a="grow" style="--d:.15s">보험료 납입기간: 비용처리, 과세이연</div>
+    <div class="tail" data-a="fin" style="--d:.6s">유지 시 만기환급금 0</div>
+    <div class="mk" style="left:0;transform:none;align-items:flex-start;--d:.2s" data-a="fin"><strong>가입</strong><span>&nbsp;</span></div>
+    <div class="mk" style="left:50.4%;--d:.5s" data-a="fin"><strong>7년</strong><span>해지 가능</span></div>
+    <div class="mk" style="left:72%;--d:.6s" data-a="fin"><strong>10년</strong><span>해지 가능</span></div>
+    <div class="ex" style="left:50.4%;--d:.7s" data-a="up"><strong>목돈 수령</strong><span>해지환급금</span></div>
+    <div class="ex" style="left:72%;--d:.8s" data-a="up"><strong>환급률 상승</strong><span>오래 둘수록</span></div>
+  </div>
+  <div class="abs f4">
+    <div class="cl" data-a="up" style="--d:.3s"><h4>납입보험료 전액 비용처리</h4><p>납입하는 보험료 전액이 비용처리되어 법인세 과세이연 효과</p></div>
+    <div class="cl" data-a="up" style="--d:.38s"><h4>적립 후 목돈으로 엑시트</h4><p>납입 보험료가 소멸되지 않고, 7년 후 해지 시 해지환급금으로 목돈 수령 가능</p></div>
+    <div class="cl" data-a="up" style="--d:.46s"><h4>약관대출을 통한 자금활용</h4><p>유동성 위기에 해지환급금 한도 내에서 대출을 활용할 수 있음</p></div>
+    <div class="cl" data-a="up" style="--d:.54s"><h4>대표자 리스크 방어</h4><p>높은 사망보험금으로 갑작스러운 대표자 사망리스크(상속세 경영권 유지) 방어</p></div>
+  </div>
+  <div class="pg"></div>
+</section>
+
+<!-- 12-1. 대법원·국세청 관점 -->
+<section>
+  <h2 class="t" data-a="up">대법원과 국세청 모두 <b>보험료 비용처리</b>를 인정합니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">만기환급금이 없는 보장성 정기보험 · 계약자·수익자 법인 기준</p>
+  <div class="abs rl">
+    <div class="rc" data-a="up" style="--d:.15s">
+      <div class="rc-h"><strong>대법원</strong><span>보험료 전액 해당 연도 비용으로 처리</span></div>
+      <div class="rc-b"><img src="img/ruling-supreme.jpg" alt="대법원 2018. 8. 30. 선고 2015다56147 판결 요지"></div>
+    </div>
+    <div class="rc nts" data-a="up" style="--d:.3s">
+      <div class="rc-h"><strong>국세청</strong><span>보험기간에 따라 손금에 산입</span></div>
+      <div class="rc-b"><img src="img/ruling-nts.jpg" alt="서면-2020-법인-3181 (2020.08.14) 질의회신"></div>
+    </div>
+  </div>
+  <p class="foot">대법원 2015다56147 (2018.08.30) · 서면-2020-법인-3181 (2020.08.14). 해지 시 받는 해지환급금은 해지일이 속한 사업연도의 익금에 산입합니다.</p>
+  <div class="pg"></div>
+</section>
+
+<!-- 13. 출구전략 개념 -->
+<section>
+  <h2 class="t" data-a="up">환급금을 <b>대표 퇴직금</b>으로 받는 것이 출구전략입니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">법인에 쌓인 이익을 대표 개인에게 옮기는 방법</p>
+  <div class="abs xf">
+    <div class="cd" data-a="up" style="--d:.1s"><span class="k">법인 이익으로</span><h4>보험료 납입</h4><p>납입하는 보험료는 법인의 비용으로 처리</p></div>
+    <span class="xa" data-a="fin" style="--d:.2s">→</span>
+    <div class="cd" data-a="up" style="--d:.2s"><span class="k">납입하는 동안</span><h4>적립과 위기 대비</h4><p>약관대출로 자금 활용, 사망보험금으로 대표자 리스크 대비</p></div>
+    <span class="xa" data-a="fin" style="--d:.3s">→</span>
+    <div class="cd" data-a="up" style="--d:.3s"><span class="k">7년 이후</span><h4>해지환급금 수령</h4><p>법인이 목돈을 돌려받음</p></div>
+    <span class="xa" data-a="fin" style="--d:.4s">→</span>
+    <div class="cd me" data-a="up" style="--d:.4s"><span class="k">대표 퇴직 때</span><h4>퇴직금으로 지급</h4><p>환급금을 재원으로 대표에게 퇴직금 지급</p></div>
+  </div>
+  <div class="abs xv">
+    <div class="cd" data-a="up" style="--d:.5s"><span class="k">같은 돈을 급여로 받으면</span><h4>근로소득세 + 건강보험료</h4><p>매년 높은 세율 구간에 더해지고 4대보험도 함께 늘어납니다</p></div>
+    <div class="cd hi" data-a="up" style="--d:.6s"><span class="k">퇴직금으로 받으면</span><h4>퇴직소득세만</h4><p>근속연수가 길수록 세금이 낮아지고 건강보험료가 붙지 않습니다</p></div>
+  </div>
+  <p class="abs punch p16" data-a="up" style="--d:.7s">법인 돈이 <b>퇴직금</b>이라는 가장 가벼운 길로 나옵니다.</p>
+  <p class="foot">임원 퇴직금은 정관의 임원 퇴직금 지급규정 범위에서 퇴직소득으로 인정됩니다.</p>
+  <div class="pg"></div>
+</section>
+
+<!-- 13-1. 예시 효과분석 -->
+<section>
+  <h2 class="t" data-a="up">월 500만 원 예시, 10년 해지 시 법인+개인 효과 <b>1억 4,996만 원</b></h2>
+  <p class="sub" data-a="up" style="--d:.05s">효과 분석 예시 · 해지환급금을 대표 퇴직금으로 지급할 때 (환급률 93% · 법인세 22% 가정)</p>
+  <div class="abs tot2">
+    <div class="row" data-a="up" style="--d:.1s">
+      <div class="lab">10년 해지<small>근속 10년 · 환급금 약 5.58억 원</small><strong class="num">149,955,691</strong></div>
+      <div>
+        <div class="stk" data-a="grow" style="--d:.3s"><div class="co" style="flex:9000">법인<span>9,000만</span></div><div class="me" style="flex:5996">개인 · 퇴직금<span>5,996만</span></div></div>
+        <p class="bd">법인: 법인세 이연 1억 3,200만 - 덜 돌려받는 금액 4,200만 · 개인: 급여로 받을 때 1억 7,435만 - 퇴직소득세 1억 1,440만</p>
+      </div>
+    </div>
+    <div class="row dim" data-a="up" style="--d:.2s">
+      <div class="lab">7년 해지<small>근속 7년 · 환급금 약 3.91억 원</small><strong class="num">104,539,984</strong></div>
+      <div>
+        <div class="stk" data-a="grow" style="width:69.7%;--d:.5s"><div class="co" style="flex:6300">법인<span>6,300만</span></div><div class="gy" style="flex:4154">개인 · 퇴직금<span>4,154만</span></div></div>
+        <p class="bd">법인: 법인세 이연 9,240만 - 덜 돌려받는 금액 2,940만 · 개인: 급여로 받을 때 1억 2,205만 - 퇴직소득세 8,051만</p>
+      </div>
+    </div>
+  </div>
+  <p class="abs punch p14" data-a="up" style="--d:.6s">7년보다 10년, 실제 납입 규모는 <b>다음 미팅에서 함께 정합니다.</b></p>
+  <p class="foot">가정: 월 500만 원 납입, 해지환급률 93%(7년·10년 동일), 법인세율 22%(지방소득세 포함). 급여: 연 6,000만 원에 환급금을 해지 연수로 나눠 더할 때 근로소득세·건강보험료(노사 합계) 증가분. 환급금 전액이 퇴직소득으로 인정되는 경우이며, 퇴직 전 3년 평균 급여 약 2.8억 원이 필요합니다.</p>
+  <div class="pg"></div>
+</section>
+
+<!-- 16. 확인할 것 -->
+<section>
+  <h2 class="t" data-a="up">진행 전에 <b>여섯 가지</b>를 확인합니다</h2>
+  <p class="sub" data-a="up" style="--d:.05s">항목을 누르면 확인 완료로 바뀝니다</p>
+  <div class="abs chk" data-a="up" style="--d:.1s">
+    <div class="ck"><span class="n">1</span><p>가맹본부 계약을 법인 명의로 바꿀 수 있는지<small>승인 조건, 수수료, 기간</small></p><span class="st">확인 전</span></div>
+    <div class="ck"><span class="n">2</span><p>매장 임대차 계약의 법인 명의 갱신<small>임대인 동의, 보증금 1.66억 원 승계</small></p><span class="st">확인 전</span></div>
+    <div class="ck"><span class="n">3</span><p>주주 구성과 지분율, 가족 1 사내이사 선임 시점</p><span class="st">확인 전</span></div>
+    <div class="ck"><span class="n">4</span><p>영업권 본 감정평가 (예상 2.2억 원)<small>3개 매장 예상 4.3억 원, 견적 수수료 660만 원</small></p><span class="st">확인 전</span></div>
+    <div class="ck"><span class="n">5</span><p>자본금: A점 순자산가액 이상 출자<small>2025년 말 순자산 2.63억 원 기준, 영업권 포함 여부와 세액공제 4,234만 원 승계 요건</small></p><span class="st">확인 전</span></div>
+    <div class="ck"><span class="n">6</span><p>전환 후 3년간 법인도 성실신고 확인 대상<small>성실신고 확인 대상 개인사업자가 전환한 법인</small></p><span class="st">확인 전</span></div>
+  </div>
+  <div class="pg"></div>
+</section>
+
+<!-- 17. 마무리 -->
+<section>
+  <div class="abs end-k" data-a="up">법인으로 전환한다는 것은,</div>
+  <h2 class="abs end-t" data-a="up" style="--d:.15s"><b>통제</b>할 수 있다는 것</h2>
+  <div class="abs dec" data-a="up" style="--d:.4s">
+    <span>다음 미팅에서 정할 것</span>
+    <div class="pill">주주 구성</div><span class="ar2">→</span>
+    <div class="pill">전환할 매장 범위</div><span class="ar2">→</span>
+    <div class="pill">보험 납입 규모</div><span class="ar2">→</span>
+    <div class="pill">전환 기준일</div>
+  </div>
+  <div class="pg"></div>
+</section>
+
+</div>
+<div id="black"></div>
+
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const S=[...stage.querySelectorAll(':scope > section')];
+  const N=S.length;
+  let cur=0, step=0;
+
+  S.forEach((s,i)=>{const p=s.querySelector('.pg'); if(p) p.textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');});
+
+  function fit(){
+    const k=Math.min(innerWidth/1920, innerHeight/1080);
+    stage.style.transform=`translate(-50%,-50%) scale(${k})`;
+    stage.style.transformOrigin='center center';
+  }
+  addEventListener('resize',fit); fit();
+
+  function setStep(sec,n){ for(let i=1;i<=3;i++) sec.classList.toggle('s'+i, i<=n); }
+  function go(i){
+    i=Math.max(0,Math.min(N-1,i));
+    S[cur].removeAttribute('data-on');
+    cur=i; step=0;
+    const s=S[cur];
+    setStep(s,0);
+    void s.offsetWidth;
+    s.setAttribute('data-on','');
+    history.replaceState(null,'','#'+(cur+1));
+  }
+  function next(){
+    const max=+(S[cur].dataset.steps||0);
+    if(step<max){ step++; setStep(S[cur],step); }
+    else go(cur+1);
+  }
+  function prev(){
+    if(step>0){ step--; setStep(S[cur],step); }
+    else go(cur-1);
+  }
+
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home') go(0);
+    else if(e.key==='End') go(N-1);
+    else if(e.key==='b'||e.key==='B') document.body.classList.toggle('bo');
+    else if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }
+  });
+  stage.addEventListener('click',e=>{
+    if(e.target.closest('.ck')) return;
+    const r=stage.getBoundingClientRect();
+    (e.clientX < r.left + r.width*0.25) ? prev() : next();
+  });
+  let tx=null;
+  addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50) (dx<0?next():prev()); tx=null; });
+
+  document.querySelectorAll('.ck').forEach(c=>c.addEventListener('click',()=>{
+    c.classList.toggle('on');
+    c.querySelector('.st').textContent=c.classList.contains('on')?'확인':'확인 전';
+  }));
+
+  const h=parseInt(location.hash.slice(1),10);
+  go(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
